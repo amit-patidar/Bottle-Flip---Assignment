@@ -9,13 +9,11 @@ namespace FlipStrike
     {
         [Header("Court")]
         [SerializeField] RectTransform court;
-        [SerializeField] RectTransform target;
-        [SerializeField] RectTransform targetArt;
-        [SerializeField] RectTransform wake;
         [SerializeField] CanvasGroup gameplay;
         [SerializeField] CanvasGroup completion;
         [SerializeField] RectTransform resultCard;
         [SerializeField] StrikeEffects effects;
+        [SerializeField] TabletopCourt tabletop;
         [Header("Gameplay HUD")]
         [SerializeField] TextMeshProUGUI score;
         [SerializeField] TextMeshProUGUI timer;
@@ -33,12 +31,12 @@ namespace FlipStrike
         [SerializeField] RectTransform[] pathNodes;
 
         public RoundState Round { get; private set; }
-        public Vector2 TargetPosition => target.anchoredPosition;
-        public const float HitRadius = 150f;
-        float motionTime, hitAge=10, endAge, displayedScore;
+        public Vector2 TargetPosition => ProjectToCourt(tabletop.TargetPoint);
+        float hitAge=10, endAge, displayedScore;
         Vector2 lastLanding;
         bool hasLanding;
         bool finishing;
+        Vector3 worldLanding;
 
         void Awake()
         {
@@ -64,43 +62,46 @@ namespace FlipStrike
             Round.Tick(dt);
             if(Round.Current==RoundState.Phase.Playing && Mouse.current!=null && Mouse.current.leftButton.wasPressedThisFrame)
             {
-                var canvas=court.GetComponentInParent<Canvas>();
-                var cam=canvas.renderMode==RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-                if(RectTransformUtility.ScreenPointToLocalPointInRectangle(court,Mouse.current.position.ReadValue(),cam,out var local)) TryLanding(local);
+                TryScreenLanding(Mouse.current.position.ReadValue());
             }
             hitAge+=dt;
-            if(Round.Current!=RoundState.Phase.Complete)
-            {
-                motionTime+=dt;
-                target.anchoredPosition=new Vector2(Mathf.Sin(motionTime*.29f)*460+Mathf.Sin(motionTime*.53f)*65,
-                    -30+Mathf.Cos(motionTime*.37f)*130);
-                targetArt.localRotation=Quaternion.Euler(0,0,Mathf.Sin(motionTime*.7f)*3);
-                float pop=1+.11f*Mathf.Exp(-hitAge*9)*Mathf.Sin(hitAge*22);
-                targetArt.localScale=Vector3.one*pop;
-                wake.localScale=Vector3.one*(1.01f+Mathf.Sin(motionTime*1.4f)*.025f);
-            }
             displayedScore=Mathf.MoveTowards(displayedScore,Round.BaseScore,dt*420);
             RefreshHUD();
             if(Round.Current==RoundState.Phase.Complete) AnimateResult(dt);
         }
         public void StartRound()
         {
-            Round.Start(); displayedScore=0; endAge=0; hitAge=10; motionTime=0; finishing=false; hasLanding=false;
+            Round.Start(); displayedScore=0; endAge=0; hitAge=10; finishing=false; hasLanding=false;
             SetGroup(gameplay,true); SetGroup(completion,false); effects.ResetEffect();
             prompt.text="";
+            if(tabletop) tabletop.ResetCourt();
             for(int i=0;i<slots.Length;i++) slots[i].localScale=Vector3.one;
             RefreshHUD();
         }
         /// <summary>Accepts court-local coordinates, shared by mouse input and editor verification.</summary>
         public void TryLanding(Vector2 position)
         {
-            if(Round.Current!=RoundState.Phase.Playing || position.x < -912 || position.x > 912 || position.y < -340 || position.y > 340) return;
-            lastLanding=position; hasLanding=true;
-            Round.Land(Vector2.Distance(position,target.anchoredPosition)<=HitRadius);
+            var screen=RectTransformUtility.WorldToScreenPoint(court.GetComponentInParent<Canvas>().worldCamera,court.TransformPoint(position));
+            TryScreenLanding(screen);
+        }
+        public void TryScreenLanding(Vector2 screen)
+        {
+            if(Round.Current!=RoundState.Phase.Playing || !tabletop) return;
+            if(!tabletop.TryScreenLanding(screen,out worldLanding,out bool hit)) return;
+            lastLanding=ProjectToCourt(worldLanding); hasLanding=true;
+            Round.Land(hit);
+        }
+        Vector2 ProjectToCourt(Vector3 point)
+        {
+            var screen=tabletop.View.WorldToScreenPoint(point);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(court,screen,court.GetComponentInParent<Canvas>().worldCamera,out var local);
+            return local;
         }
         void OnLanding(bool hit)
         {
-            effects.Play(hasLanding?lastLanding:target.anchoredPosition,hit);
+            if(!hasLanding) worldLanding=tabletop.TargetPoint;
+            effects.Play(hasLanding?lastLanding:ProjectToCourt(worldLanding),hit);
+            if(tabletop) tabletop.PlayLanding(worldLanding,hit);
             if(hit) hitAge=0;
         }
         void OnFinished() { endAge=0; finishing=true; }
@@ -133,6 +134,7 @@ namespace FlipStrike
             {
                 finishing=false;
                 SetGroup(gameplay,false);
+                if(tabletop) tabletop.ShowTarget(false);
                 SetGroup(completion,true);
                 resultFlips.text=Round.Hits+" / 2";
                 resultBase.text=Round.BaseScore.ToString("000");

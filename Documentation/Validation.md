@@ -1,5 +1,23 @@
 # Implementation review
 
+## Current 3D revision
+
+The user clarified that this is a physical bottle flipped onto a table screen, with mouse clicks simulating landings. The presentation was rebuilt as a genuine 3D tabletop: a perspective camera, raised frame, thick floating target, animated mesh water, realtime studio lighting, specular reflections, target shadows and world-space splash particles. The bottle remains physical, outside the application. No virtual throwing mechanic or additional playable levels were added.
+
+`TabletopCourt` maps mouse rays onto the water and the raised, tilting target disc. A landing on the disc scores; another water landing misses; clicks outside the water are ignored. The former flat target and water graphics were removed from the saved scene. The existing Level 1 rules, HUD and shared result flow were retained.
+
+The first 3D review found the lowest wave troughs intersecting the table base. The base was lowered to leave clearance below the water. A second review calibrated the key light to reveal moving water highlights, and retained camera-space HUD rendering for sharp text. Original mesh geometry and Unity particle systems provide the visual depth and feedback.
+
+Current craft assessment: palette 4/5, style 4/5, lighting depth 4/5, target silhouette 4/5, UI 4/5 and feedback 4/5. These are internal assessments, not the brief's human comprehension test.
+
+The revised interaction passed Editor assertions for a water miss, a target hit projected through the perspective camera and HUD coordinate conversion, two-hit completion, one-hit timeout with zero bonus, and replay resetting to zero hits and 30 seconds. Actual frame advancement was confirmed, and fresh 1920×1080 gameplay, impact and result captures were reviewed. The README images show the 3D revision.
+
+The 3D WebGL build succeeded in 364.7 seconds with zero errors, three TMP native compilation advisory warnings, and 50,345,086 output bytes. The refreshed local build is in `Builds/WebGL`; `Builds/FlipStrike-WebGL.zip` contains the same files for hosting.
+
+The built player was opened over local HTTP in the in-app browser. Space started the round, water clicks produced miss feedback without points, and two target clicks reached the shared result with 200 flip points, 290 time bonus and 490 total. This is a local browser check; desktop Chrome and public hosting remain submission checks.
+
+The sections below record the initial rules and UI verification; their scoring, replay and timer requirements remain applicable to the 3D revision.
+
 ## Scope
 
 Only the two screens required by the supplied Flip Strike assignment are implemented. Levels 2–5 are represented only by the required progress path and Level 2 preview. There is no menu, separate game-over screen, bottle simulation, combo system, audio system, save system or online service.
@@ -22,11 +40,11 @@ Only the two screens required by the supplied Flip Strike assignment are impleme
 
 The rules were asserted through temporary Editor C# evaluations. No validation hooks or logging were added to the runtime scripts, and no testing packages were installed.
 
-## Visual review
+## Initial flat prototype visual review (historical)
 
 Pass 1 identified insufficient separation between animated water and the edge HUD, small bottle silhouettes, and the previous HUD showing through the result screen. Pass 2 added dark HUD bands, enlarged the bottle symbols, reduced water highlight intensity and hid the gameplay group when the result appeared. Fresh captures confirmed the changes.
 
-This is a top-down graphic game without a 3D character. The craft scorecard's lighting and silhouette axes are interpreted as outline consistency and target/icon recognition.
+That prototype used top-down graphics. Its assessment below predates the 3D tabletop revision described above.
 
 Palette discipline: 4/5 — named aquatic, lime, ivory and coral palette throughout.
 

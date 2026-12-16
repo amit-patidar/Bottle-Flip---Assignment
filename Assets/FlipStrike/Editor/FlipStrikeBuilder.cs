@@ -146,7 +146,7 @@ public sealed class FlipStrikeBuilder
         var ready=Label("GetReady",card,"GET READY",0,-440,1400,60,29,Palette.Lime,TextAlignmentOptions.Center,FontStyles.Bold);
         var controller=root.GetComponent<FlipStrikeController>();
         var so=new SerializedObject(controller);
-        Bind(so,"court",court); Bind(so,"target",target); Bind(so,"targetArt",art); Bind(so,"wake",wake);
+        Bind(so,"court",court);
         Bind(so,"gameplay",game); Bind(so,"completion",result); Bind(so,"resultCard",card); Bind(so,"effects",fx);
         Bind(so,"score",score); Bind(so,"timer",timer); Bind(so,"flips",flips); Bind(so,"prompt",prompt); Bind(so,"timerArc",arc);
         BindArray(so,"bottles",bottles); BindArray(so,"slots",slots); BindArray(so,"pathNodes",nodes);
@@ -164,6 +164,7 @@ public sealed class FlipStrikeBuilder
         EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(Root+"/Scenes/FlipStrike.unity",true)};
         AssetDatabase.SaveAssets();
         Selection.activeGameObject=root;
+        TabletopSceneBuilder.Convert();
     }
     RectTransform Rect(string name,Transform parent,float x,float y,float w,float h)
     {

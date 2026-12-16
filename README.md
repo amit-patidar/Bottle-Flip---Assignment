@@ -1,6 +1,6 @@
 # Flip Strike
 
-A Unity 6 assignment implementation: Level 1 gameplay and one shared Level Complete screen.
+A Unity 6 assignment implementation: a **3D water tabletop with a floating target**, Level 1 gameplay and one shared Level Complete screen. The bottle is physical; mouse clicks simulate its landings on the screen, as specified in the brief. There is no virtual bottle throw mechanic.
 
 ![Level 1 hit feedback](Documentation/gameplay.png)
 
@@ -24,13 +24,14 @@ The original `FlipStrike` Web template fits the desktop browser viewport at 16:9
 ## Implementation
 
 - `RoundState`: input-independent state, timer and scoring rules.
-- `FlipStrikeController`: Input System polling, circle hit testing, HUD presentation, target motion and result choreography.
+- `TabletopCourt`: animated 3D water mesh, floating buoy motion, perspective ray-to-surface click mapping and world-space splash feedback.
+- `FlipStrikeController`: Input System polling, landing events, HUD presentation and result choreography.
 - `CourtGraphic`: original vector meshes for target, bottle, check and lock icons.
-- `StrikeEffects`: pooled Unity UI splash geometry, droplets and score/miss popups.
-- `CourtWater`: procedural animated water shader; no video, GIF or pre-animated imports.
-- `FlipStrikeBuilder`: editor-only scene authoring utility. It refuses to replace an existing authored scene. The saved scene and prefabs are the runtime deliverables; the builder is not needed by the player.
+- `StrikeEffects`: pooled score/miss popups; the 3D court supplies splash particles and impact rings.
+- `TableWater`: procedural 3D water shading with animated highlights and target shadows; no video, GIF or pre-animated imports.
+- `FlipStrikeBuilder` and `TabletopSceneBuilder`: editor-only scene authoring utilities. They refuse to replace existing authored content. The saved scene and prefabs are the runtime deliverables; the builders are not needed by the player.
 
-The Canvas scales from 1920×1080 with camera-space rendering. The HUD sits outside the landing region. Target and landing effects have reusable prefab assets. No external runtime packages were added. The unused starter AI inference package was removed while resolving WebGL build compatibility. The Web settings explicitly link Emscripten's binding library (`-lembind`) for Unity 6.7's generated native bindings.
+The HUD Canvas scales from 1920×1080 in screen space; the court is genuine world-space mesh geometry under a perspective camera. A raised table frame, a thick buoy, small wave displacement, specular highlights, realtime lighting and shadows establish depth. The HUD stays outside the landing region. The 3D target has a reusable prefab asset. No external runtime packages were added. The unused starter AI inference package was removed while resolving WebGL build compatibility. The Web settings explicitly link Emscripten's binding library (`-lembind`) for Unity 6.7's generated native bindings.
 
 ## Design notes and disclosure
 

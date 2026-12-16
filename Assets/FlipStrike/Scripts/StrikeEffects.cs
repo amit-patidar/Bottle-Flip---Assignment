@@ -11,8 +11,15 @@ namespace FlipStrike
         [SerializeField] TextMeshProUGUI popup;
         float age = 10f;
         bool hit;
+        [SerializeField] bool popupOnly;
         Vector2 origin;
         public void Configure(RectTransform[] r, CourtGraphic[] d, TextMeshProUGUI p) { rings=r; droplets=d; popup=p; }
+        public void UseWorldSpaceImpacts()
+        {
+            popupOnly=true;
+            foreach(var ring in rings) ring.gameObject.SetActive(false);
+            foreach(var drop in droplets) drop.gameObject.SetActive(false);
+        }
         public void Play(Vector2 point, bool correct)
         {
             origin=point; hit=correct; age=0;
@@ -27,7 +34,7 @@ namespace FlipStrike
         {
             float duration=hit ? 1.25f : .65f;
             if(age>=duration) { gameObject.SetActive(false); return; }
-            for(int i=0;i<rings.Length;i++)
+            for(int i=0;!popupOnly && i<rings.Length;i++)
             {
                 float t=Mathf.Clamp01((age-i*.07f)/duration);
                 float e=1-Mathf.Pow(1-t,3);
@@ -35,7 +42,7 @@ namespace FlipStrike
                 rings[i].sizeDelta=Vector2.one*Mathf.Lerp(hit?160:20,hit?530:250,e);
                 rings[i].GetComponent<CourtGraphic>().color=Palette.Alpha(i==0 && hit ? Palette.Lime : Palette.Cyan,(1-t)*.8f);
             }
-            for(int i=0;i<droplets.Length;i++)
+            for(int i=0;!popupOnly && i<droplets.Length;i++)
             {
                 float a=i*2.39996f;
                 float speed=(hit?210:115)+(i%4)*25;
