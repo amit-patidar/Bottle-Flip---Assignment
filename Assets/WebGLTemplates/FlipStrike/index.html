@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #071f35; }
+    body { display: grid; place-items: center; }
+    #player { position: relative; width: min(100vw, 177.777778vh); aspect-ratio: 16 / 9; }
+    canvas { display: block; width: 100%; height: 100%; outline: none; background: #071f35; }
+    #loading { position: absolute; inset: 0; display: grid; place-content: center; gap: 24px; color: #f2faf5; font: bold 24px Arial, sans-serif; letter-spacing: .1em; text-align: center; background: #071f35; }
+    progress { width: 280px; height: 8px; accent-color: #d5fa48; }
+    #error { max-width: 80%; margin: 0 auto; color: #ff785d; font: 18px Arial, sans-serif; letter-spacing: normal; }
+  </style>
+</head>
+<body>
+  <main id="player">
+    <canvas id="game" width="1920" height="1080" tabindex="0" aria-label="Flip Strike game"></canvas>
+    <div id="loading"><span>FLIP STRIKE</span><progress id="progress" max="1" value="0"></progress><div id="error" role="alert"></div></div>
+  </main>
+  <script>
+    const canvas = document.getElementById('game');
+    const loading = document.getElementById('loading');
+    const error = document.getElementById('error');
+    const config = {
+      dataUrl: 'Build/{{{ DATA_FILENAME }}}',
+      frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
+      codeUrl: 'Build/{{{ CODE_FILENAME }}}',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      // Preserve the assignment's 1920x1080 render buffer while fitting any desktop viewport.
+      matchWebGLToCanvasSize: false,
+      showBanner: (message, type) => { if (type === 'error') { error.textContent = message; loading.style.display = 'grid'; } }
+    };
+    const loader = document.createElement('script');
+    loader.src = 'Build/{{{ LOADER_FILENAME }}}';
+    loader.onerror = () => { error.textContent = 'The game could not load. Please refresh the page.'; };
+    loader.onload = () => {
+      createUnityInstance(canvas, config, value => { document.getElementById('progress').value = value; })
+        .then(() => { loading.style.display = 'none'; canvas.focus(); })
+        .catch(message => { error.textContent = String(message); });
+    };
+    document.body.appendChild(loader);
+    canvas.addEventListener('pointerdown', () => canvas.focus());
+    canvas.addEventListener('keydown', event => { if (event.code === 'Space') event.preventDefault(); });
+  </script>
+</body>
+</html>
