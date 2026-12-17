@@ -14,7 +14,6 @@ namespace FlipStrike
         public int TimeBonus { get; private set; }
         public int TotalScore => BaseScore + TimeBonus;
         public float Remaining { get; private set; } = Duration;
-        public event Action<bool> Landing;
         public event Action Finished;
 
         public void Start()
@@ -33,7 +32,6 @@ namespace FlipStrike
         {
             if (Current != Phase.Playing) return;
             if (hit) Hits++;
-            Landing?.Invoke(hit);
             if (Hits >= RequiredFlips) Finish();
         }
 

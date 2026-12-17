@@ -19,13 +19,12 @@ namespace FlipStrike
         public ThrowStage Stage { get; private set; }
         public bool IsBusy => Stage != ThrowStage.Held;
         public int FlipCount { get; private set; }
-        public Transform Bottle => bottle;
-        public float FlightProgress => Stage == ThrowStage.Flying ? Mathf.Clamp01(age / FlightClip.length) : 0;
         AnimationClip FlightClip => FlipCount == 2 ? twoFlipClip : oneFlipClip;
         AnimationClip ContactClip => correct ? landingClip : missClip;
         float age;
         bool correct;
         Vector3 aim, targetAnchor, release, retrieveStart;
+        // Parent alignment for target contact and re-gripping; the child clip supplies all flip turns.
         Quaternion releaseRotation, retrieveRotation;
         Transform landingTarget;
         readonly Vector3 wristRest = new Vector3(.68f, .56f, -1.57f);

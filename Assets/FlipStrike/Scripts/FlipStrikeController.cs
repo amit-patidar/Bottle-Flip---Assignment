@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace FlipStrike
 {
@@ -32,17 +31,12 @@ namespace FlipStrike
         [SerializeField] RectTransform[] pathNodes;
 
         public RoundState Round { get; private set; }
-        public Vector2 TargetPosition => ProjectToCourt(tabletop.TargetPoint);
         float hitAge=10, endAge, displayedScore;
-        Vector2 lastLanding;
-        bool hasLanding;
         bool finishing;
-        Vector3 worldLanding;
 
         void Awake()
         {
             Round=new RoundState();
-            Round.Landing+=OnLanding;
             Round.Finished+=OnFinished;
             if(player) player.Impact+=OnBottleImpact;
             Application.targetFrameRate=60;
@@ -54,7 +48,7 @@ namespace FlipStrike
         void OnDestroy()
         {
             if(Round==null) return;
-            Round.Landing-=OnLanding; Round.Finished-=OnFinished;
+            Round.Finished-=OnFinished;
             if(player) player.Impact-=OnBottleImpact;
         }
         void Update()
@@ -74,7 +68,7 @@ namespace FlipStrike
         }
         public void StartRound()
         {
-            Round.Start(); displayedScore=0; endAge=0; hitAge=10; finishing=false; hasLanding=false;
+            Round.Start(); displayedScore=0; endAge=0; hitAge=10; finishing=false;
             SetGroup(gameplay,true); SetGroup(completion,false); effects.ResetEffect();
             prompt.text="";
             if(tabletop) tabletop.ResetCourt();
@@ -82,38 +76,24 @@ namespace FlipStrike
             for(int i=0;i<slots.Length;i++) slots[i].localScale=Vector3.one;
             RefreshHUD();
         }
-        /// <summary>Accepts court-local coordinates, shared by mouse input and editor verification.</summary>
-        public void TryLanding(Vector2 position)
-        {
-            var screen=RectTransformUtility.WorldToScreenPoint(court.GetComponentInParent<Canvas>().worldCamera,court.TransformPoint(position));
-            TryScreenLanding(screen);
-        }
         public void TryScreenLanding(Vector2 screen)
         {
-            if(Round.Current!=RoundState.Phase.Playing || !tabletop || (player && player.IsBusy)) return;
-            if(!tabletop.TryScreenLanding(screen,out worldLanding,out bool hit)) return;
-            if(player) { player.ThrowAt(worldLanding,hit); return; }
-            OnBottleImpact(worldLanding,hit);
+            if(Round.Current!=RoundState.Phase.Playing || !tabletop || !player || player.IsBusy) return;
+            if(tabletop.TryScreenLanding(screen,out var point,out bool hit)) player.ThrowAt(point,hit);
         }
         void OnBottleImpact(Vector3 point,bool hit)
         {
             if(Round.Current!=RoundState.Phase.Playing) return;
-            worldLanding=point;
-            lastLanding=ProjectToCourt(worldLanding); hasLanding=true;
             Round.Land(hit);
+            effects.Play(ProjectToCourt(point),hit);
+            tabletop.PlayLanding(point,hit);
+            if(hit) hitAge=0;
         }
         Vector2 ProjectToCourt(Vector3 point)
         {
             var screen=tabletop.View.WorldToScreenPoint(point);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(court,screen,court.GetComponentInParent<Canvas>().worldCamera,out var local);
             return local;
-        }
-        void OnLanding(bool hit)
-        {
-            if(!hasLanding) worldLanding=tabletop.TargetPoint;
-            effects.Play(hasLanding?lastLanding:ProjectToCourt(worldLanding),hit);
-            if(tabletop) tabletop.PlayLanding(worldLanding,hit);
-            if(hit) hitAge=0;
         }
         void OnFinished() { endAge=0; finishing=true; }
         void RefreshHUD()

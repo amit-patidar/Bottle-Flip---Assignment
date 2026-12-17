@@ -1,5 +1,9 @@
 # Implementation review
 
+## Runtime variable and helper cleanup
+
+Audited the former animation code and all production references. Procedural spin axis/angle, duration, arc fields and trigonometric bottle rotation were already removed. Removed the remaining unused court-local click adapter, target projection accessor, bottle/progress accessors, cached landing coordinates/flag, old round landing event and instant-scoring fallback. Impact now directly updates scoring and feedback. Active parent rotation interpolation is retained for surface alignment and re-gripping, along with camera-relative arm alignment. Native clip keys were not changed. No build was created.
+
 ## Direct flip cleanup — current Editor review
 
 Removed the scoop field, windup state, pre-flip delay and unused grip-swing runtime reference. Clicking captures the held bottle's release position and immediately plays the selected saved flip clip. Removed the old editor keyframe factories; the setup now only binds six existing assets. The deleted scoop asset is not recreated, and its Animator state was removed.

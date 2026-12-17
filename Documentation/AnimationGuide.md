@@ -22,3 +22,9 @@ The **Configure Bottle Animations** menu only wires the saved assets and removes
 Suggested accurate submission wording: “Original Unity keyframe animations and Animator playback, created with AI assistance; gameplay code adapts each throw to the selected landing point.” Update that disclosure to match any further work you perform yourself.
 
 This revision is for Editor review. No new player build has been created.
+
+## Remaining runtime code
+
+The old procedural spin axis, spin-angle calculation, flight-duration field and arc-height fields are removed. Animation keyframes supply the bottle's full rotations. Runtime `releaseRotation` and `retrieveRotation` are still used to align the parent with the target and return from a tipped water miss to the cap grip. Hand/forearm rotation calculations keep the model connected and framed to the camera. Removing those active calculations would break alignment; they are not duplicate flip animation.
+
+The old court-local input adapter, target-screen-position helper, temporary bottle/progress accessors, cached landing fields, instant-score fallback and unused round landing event have also been removed. Feedback now follows the bottle's actual impact directly.
