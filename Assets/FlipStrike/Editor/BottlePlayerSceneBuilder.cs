@@ -45,7 +45,7 @@ public static class BottlePlayerSceneBuilder
         var player = rig.AddComponent<BottleThrowPlayer>();
         var softFill = new GameObject("PlayerSoftFill", typeof(Light)).GetComponent<Light>();
         softFill.transform.SetParent(rig.transform, false); softFill.transform.position = new Vector3(-.4f,1.2f,-2.1f);
-        softFill.type = LightType.Point; softFill.color = Palette.White; softFill.intensity = 1.4f; softFill.range = 4;
+        softFill.type = LightType.Point; softFill.color = Palette.White; softFill.intensity = .25f; softFill.range = 4;
         softFill.shadows = LightShadows.None;
         var floor = court.transform.Find("StudioFloor").GetComponent<Renderer>().sharedMaterial;
         floor.shader = Shader.Find("Universal Render Pipeline/Unlit"); floor.SetColor("_BaseColor",Palette.Hex("071A29"));
@@ -102,6 +102,7 @@ public static class BottlePlayerSceneBuilder
         EditorSceneManager.MarkSceneDirty(court.gameObject.scene);
         EditorSceneManager.SaveScene(court.gameObject.scene); AssetDatabase.SaveAssets();
         Selection.activeGameObject = rig;
+        BottleAnimationAuthoring.Apply();
     }
     static Transform[] Arm(string side, Transform parent, Material sleeve, Material skin, Material cuff, bool left)
     {

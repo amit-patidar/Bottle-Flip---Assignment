@@ -4,6 +4,8 @@ A Unity 6 assignment implementation with a **first-person bottle throw across a 
 
 **Editor review pending:** this revision has not been built. Existing files in `Builds` belong to the earlier tabletop-only version. A new build must wait for the user's explicit request after Editor approval.
 
+The current grip holds the cap with the bottle hanging below the hand. A downward dip leads into an upward scoop and reverse flip. Seven native Unity `.anim` clips and an Animator now control the motion; see [animation editing instructions](Documentation/AnimationGuide.md). Code adapts the animated path to the clicked landing point and awards points at impact.
+
 ![Level 1 hit feedback](Documentation/gameplay.png)
 
 ## Run
@@ -26,7 +28,7 @@ The original `FlipStrike` Web template fits the desktop browser viewport at 16:9
 ## Implementation
 
 - `RoundState`: input-independent state, timer and scoring rules.
-- `BottleThrowPlayer`: first-person grip, idle motion, wind-up, release, one/two-turn flight, upright moving-target landing and retrieval. Near throws use one flip; longer throws use two. Input is locked during the sequence.
+- `BottleThrowPlayer`: Animator playback, cap attachment, camera-relative arm posing, dynamic landing position and throw state. Native clips own the scoop, reverse rotation, flight curves, finger poses, contact and retrieval. Near throws use one flip; longer throws use two. Input is locked during the sequence.
 - `TabletopCourt`: animated 3D water mesh, floating buoy motion, perspective ray-to-surface click mapping and world-space splash feedback.
 - `FlipStrikeController`: Input System polling, landing events, HUD presentation and result choreography.
 - `CourtGraphic`: original vector meshes for target, bottle, check and lock icons.

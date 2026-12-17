@@ -1,5 +1,13 @@
 # Implementation review
 
+## Cap grip and native animation revision
+
+The hand now holds the cap while the body hangs below it. `CapScoop` keys a downward dip followed by an upward swing. The flight clips key reverse Euler X rotations of −360° and −720°. Seven `.anim` assets and `CapGripAnimator.controller` drive the motion; runtime code fits their travel curve to the target. No DOTween or other package was installed. Existing user camera, player-root, bottle-material and alternate-scene edits were preserved.
+
+Editor checks passed for cap-to-hand attachment (error below 0.000001 metres), body below hand, downward/upward scoop, negative reverse rotation, upright impact, delayed scoring, duplicate clicks, two-hit completion, water miss, timeout and replay. The sampled two-flip flight accumulated approximately −681° after the scoop; sampling and the return from the release tilt account for the difference from the authored −720° curve. The native asset curves remain editable. See `AnimationGuide.md` for the clip tracks and truthful assistance disclosure.
+
+The hand fill was reduced after the closer camera position made the left hand overexposed. The grip is fitted to the user's current camera rather than reverting the camera to its earlier framing. No build was created; Editor review remains required.
+
 ## First-person bottle revision — Editor review
 
 The user's latest instructions supersede the earlier physical-bottle interpretation: a first-person player visibly holds and throws a virtual bottle. The existing Level 1 and shared result rules remain. The table is about 3.53 × 1.85 metres, with a 3.36 × 1.68 metre water surface; the camera is one metre above the water, facing the long side.
