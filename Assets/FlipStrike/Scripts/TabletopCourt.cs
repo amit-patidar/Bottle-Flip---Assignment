@@ -19,6 +19,7 @@ namespace FlipStrike
         public const float Radius=1.25f;
         public Vector3 TargetPoint => floatingTarget.position;
         public Camera View => view;
+        public Transform TargetBody => targetBody;
 
         void Awake()
         {
@@ -33,7 +34,7 @@ namespace FlipStrike
             float dt=Time.deltaTime; clock+=dt; hitAge+=dt; impactAge+=dt;
             if(floatingTarget.gameObject.activeSelf)
             {
-                floatingTarget.position=new Vector3(Mathf.Sin(clock*.29f)*4.05f+Mathf.Sin(clock*.53f)*.35f,
+                floatingTarget.localPosition=new Vector3(Mathf.Sin(clock*.29f)*4.05f+Mathf.Sin(clock*.53f)*.35f,
                     .17f+Mathf.Sin(clock*1.8f)*.035f,Mathf.Cos(clock*.37f)*1.22f);
                 float bounce=-.14f*Mathf.Exp(-hitAge*5)*Mathf.Sin(hitAge*12);
                 targetBody.localPosition=Vector3.up*bounce;
@@ -48,7 +49,7 @@ namespace FlipStrike
             {
                 float t=Mathf.Clamp01((impactAge-i*.08f)/1.1f);
                 impactRings[i].gameObject.SetActive(t>0 && t<1);
-                impactRings[i].position=impactPoint+Vector3.up*.055f;
+                impactRings[i].position=impactPoint+Vector3.up*.013f;
                 impactRings[i].localScale=new Vector3(1+t*3.4f,.02f*(1-t),1+t*3.4f);
             }
         }
@@ -56,6 +57,8 @@ namespace FlipStrike
         {
             clock=0; hitAge=10; impactAge=10;
             floatingTarget.gameObject.SetActive(true);
+            floatingTarget.localPosition=new Vector3(0,.17f,1.22f);
+            targetBody.localPosition=Vector3.zero; targetBody.localRotation=Quaternion.identity;
             hitSplash.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
             missSplash.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
             foreach(var ring in impactRings) ring.gameObject.SetActive(false);
@@ -65,10 +68,11 @@ namespace FlipStrike
         {
             point=default; hit=false;
             Ray ray=view.ScreenPointToRay(screen);
-            var plane=new Plane(Vector3.up,Vector3.zero);
+            var plane=new Plane(water.transform.up,water.transform.position);
             if(!plane.Raycast(ray,out float distance)) return false;
             point=ray.GetPoint(distance);
-            if(Mathf.Abs(point.x)>7 || Mathf.Abs(point.z)>3.5f) return false;
+            Vector3 local=water.transform.InverseTransformPoint(point);
+            if(Mathf.Abs(local.x)>7 || Mathf.Abs(local.z)>3.5f) return false;
             // Project the actual raised disc as well as the water, so the visible target edge stays clickable.
             var discPlane=new Plane(targetBody.up, targetBody.TransformPoint(new Vector3(0,.17f,0)));
             if(discPlane.Raycast(ray,out float discDistance))
@@ -84,7 +88,7 @@ namespace FlipStrike
         {
             impactPoint=new Vector3(point.x,0,point.z); impactAge=0;
             var splash=correct?hitSplash:missSplash;
-            splash.transform.position=point+Vector3.up*.06f;
+            splash.transform.position=point+Vector3.up*.015f;
             splash.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear); splash.Play();
             if(correct) hitAge=0;
         }

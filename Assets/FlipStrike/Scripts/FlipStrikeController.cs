@@ -14,6 +14,7 @@ namespace FlipStrike
         [SerializeField] RectTransform resultCard;
         [SerializeField] StrikeEffects effects;
         [SerializeField] TabletopCourt tabletop;
+        [SerializeField] BottleThrowPlayer player;
         [Header("Gameplay HUD")]
         [SerializeField] TextMeshProUGUI score;
         [SerializeField] TextMeshProUGUI timer;
@@ -43,6 +44,7 @@ namespace FlipStrike
             Round=new RoundState();
             Round.Landing+=OnLanding;
             Round.Finished+=OnFinished;
+            if(player) player.Impact+=OnBottleImpact;
             Application.targetFrameRate=60;
             SetGroup(completion,false);
             SetGroup(gameplay,true);
@@ -53,6 +55,7 @@ namespace FlipStrike
         {
             if(Round==null) return;
             Round.Landing-=OnLanding; Round.Finished-=OnFinished;
+            if(player) player.Impact-=OnBottleImpact;
         }
         void Update()
         {
@@ -75,6 +78,7 @@ namespace FlipStrike
             SetGroup(gameplay,true); SetGroup(completion,false); effects.ResetEffect();
             prompt.text="";
             if(tabletop) tabletop.ResetCourt();
+            if(player) player.ResetPlayer();
             for(int i=0;i<slots.Length;i++) slots[i].localScale=Vector3.one;
             RefreshHUD();
         }
@@ -86,8 +90,15 @@ namespace FlipStrike
         }
         public void TryScreenLanding(Vector2 screen)
         {
-            if(Round.Current!=RoundState.Phase.Playing || !tabletop) return;
+            if(Round.Current!=RoundState.Phase.Playing || !tabletop || (player && player.IsBusy)) return;
             if(!tabletop.TryScreenLanding(screen,out worldLanding,out bool hit)) return;
+            if(player) { player.ThrowAt(worldLanding,hit); return; }
+            OnBottleImpact(worldLanding,hit);
+        }
+        void OnBottleImpact(Vector3 point,bool hit)
+        {
+            if(Round.Current!=RoundState.Phase.Playing) return;
+            worldLanding=point;
             lastLanding=ProjectToCourt(worldLanding); hasLanding=true;
             Round.Land(hit);
         }
@@ -135,6 +146,7 @@ namespace FlipStrike
                 finishing=false;
                 SetGroup(gameplay,false);
                 if(tabletop) tabletop.ShowTarget(false);
+                if(player) player.gameObject.SetActive(false);
                 SetGroup(completion,true);
                 resultFlips.text=Round.Hits+" / 2";
                 resultBase.text=Round.BaseScore.ToString("000");

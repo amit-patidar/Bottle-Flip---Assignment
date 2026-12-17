@@ -165,6 +165,7 @@ public sealed class FlipStrikeBuilder
         AssetDatabase.SaveAssets();
         Selection.activeGameObject=root;
         TabletopSceneBuilder.Convert();
+        BottlePlayerSceneBuilder.Apply();
     }
     RectTransform Rect(string name,Transform parent,float x,float y,float w,float h)
     {

@@ -1,6 +1,32 @@
 # Implementation review
 
-## Current 3D revision
+## First-person bottle revision — Editor review
+
+The user's latest instructions supersede the earlier physical-bottle interpretation: a first-person player visibly holds and throws a virtual bottle. The existing Level 1 and shared result rules remain. The table is about 3.53 × 1.85 metres, with a 3.36 × 1.68 metre water surface; the camera is one metre above the water, facing the long side.
+
+The hands breathe while idle, wind up and release the modelled bottle. A target click starts a one- or two-turn arc, tracks the clicked point on the moving target and settles the bottle upright. Water clicks animate misses. Points are awarded at impact; repeated clicks during a throw are ignored. Retrieval restores the held bottle. No movement controls, extra levels or new screens were added.
+
+Editor assertions verified idle motion, delayed scoring, one/two flips, repeat-click locking, upright target contact, two-hit completion and bonus, water misses, timeout during flight and replay. Sampled rotation during the two-flip flight was approximately 712 degrees (sampling omits part of the first/last frame). Bottle base height at contact was 0.191 metres above the target surface, within settling tolerance of the 0.185 metre pivot-to-base distance. Actual frames advanced in the Editor.
+
+Visual fixes moved the held bottle away from the target, softened hand lighting, darkened the floor and lowered the arc to keep the rotation below the HUD. Original bottle geometry includes a transparent shell, water fill, label, ribs and cap. Skill references: `character-motion.md`, `camera-rigs.md`, `art-direction.md`, `visual-scorecard.md` and `playmode-verification-loop.md`. The existing static camera was reframed; no camera package was added. Perspective picking follows [Unity's ScreenPointToRay API](https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/camera/screenpointtoray).
+
+**No build was created for this revision. Editor review and explicit user authorization must precede a new build.** Earlier build files are not previews of these changes.
+
+Final Editor console: zero errors and zero warnings. Final two-turn sample: 712.6 degrees rotation; conservative projected bottle bounds remained between viewport y=0.522 and y=0.816 during flight. The two-turn arc was lowered from the first review, where the bottle disappeared behind the HUD.
+
+Palette discipline: 4/5 — aquatic materials, ivory label, lime target and deliberate skin tone.
+
+Style uniformity: 3/5 — original stylized hands, bottle and table geometry share the existing UI palette.
+
+Lighting depth: 3/5 — directional shadows plus soft fill keep the hands and clear bottle readable.
+
+Silhouette: 3/5 — fingers, cap, neck and bottle body are visible from the gameplay camera.
+
+UI intentionality: 4/5 — existing aligned HUD remains clear of the throw arc.
+
+Feedback visibility: 4/5 — rotating bottle, upright contact, splash, +100 and progress fill were captured.
+
+## Previous 3D tabletop revision (historical)
 
 The user clarified that this is a physical bottle flipped onto a table screen, with mouse clicks simulating landings. The presentation was rebuilt as a genuine 3D tabletop: a perspective camera, raised frame, thick floating target, animated mesh water, realtime studio lighting, specular reflections, target shadows and world-space splash particles. The bottle remains physical, outside the application. No virtual throwing mechanic or additional playable levels were added.
 

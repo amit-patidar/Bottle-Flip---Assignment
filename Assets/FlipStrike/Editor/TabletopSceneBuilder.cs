@@ -58,7 +58,7 @@ public sealed class TabletopSceneBuilder
         Cylinder("LimeLandingDeck",art,new Vector3(0,.145f,0),1.13f,.035f,lime);
         Torus("InnerAimRing",art,new Vector3(0,.17f,0),.84f,.027f,ink);
         Cylinder("CenterMark",art,new Vector3(0,.176f,0),.49f,.012f,ink);
-        // The bottle is a target pictogram: the actual bottle is physical, outside Unity.
+        // The pictogram marks the landing surface; BottlePlayerSceneBuilder adds the throwable bottle.
         var icon=new GameObject("BottlePictogram",typeof(RectTransform),typeof(Canvas)); icon.transform.SetParent(art,false);
         icon.GetComponent<Canvas>().renderMode=RenderMode.WorldSpace;
         icon.GetComponent<RectTransform>().sizeDelta=new Vector2(100,100);
