@@ -2421,7 +2421,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 353709324}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 46.6, y: -14.21, z: -8.622}
 --- !u!23 &245275561
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -18720,10 +18720,8 @@ MonoBehaviour:
   animator: {fileID: 1950843594}
   bottleFlight: {fileID: 872350781}
   handPose: {fileID: 558380402}
-  gripSwing: {fileID: 339284388}
   travel: {fileID: 1436158941}
   idleClip: {fileID: 7400000, guid: bc6b7054b4d793e46ae036cd3faab8ac, type: 2}
-  scoopClip: {fileID: 7400000, guid: c4e939e359d20424797185098c171c17, type: 2}
   oneFlipClip: {fileID: 7400000, guid: 99470d7cc982e6b46a4930281336d84a, type: 2}
   twoFlipClip: {fileID: 7400000, guid: 1d8891399e3539b49ad506815013b293, type: 2}
   landingClip: {fileID: 7400000, guid: a30e2e0df18cc7944a37c75bc70afc16, type: 2}

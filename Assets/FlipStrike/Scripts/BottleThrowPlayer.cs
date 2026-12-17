@@ -7,14 +7,14 @@ namespace FlipStrike
     public sealed class BottleThrowPlayer : MonoBehaviour
     {
         [Serializable] public sealed class Arm { public Transform sleeve, forearm, cuff, hand; }
-        public enum ThrowStage { Held, Windup, Flying, Landed, Retrieving }
+        public enum ThrowStage { Held, Flying, Landed, Retrieving }
         [SerializeField] Transform bottle;
         [SerializeField] Arm rightArm, leftArm;
         [SerializeField] TabletopCourt court;
         [Header("Keyframed animation")]
         [SerializeField] Animator animator;
-        [SerializeField] Transform bottleFlight, handPose, gripSwing, travel;
-        [SerializeField] AnimationClip idleClip, scoopClip, oneFlipClip, twoFlipClip, landingClip, missClip, retrieveClip;
+        [SerializeField] Transform bottleFlight, handPose, travel;
+        [SerializeField] AnimationClip idleClip, oneFlipClip, twoFlipClip, landingClip, missClip, retrieveClip;
         public event Action<Vector3, bool> Impact;
         public ThrowStage Stage { get; private set; }
         public bool IsBusy => Stage != ThrowStage.Held;
@@ -42,7 +42,7 @@ namespace FlipStrike
             gameObject.SetActive(true); bottle.localScale = Vector3.one;
             if (!animator || !bottleFlight) return;
             if (Application.isPlaying) Play(idleClip);
-            else { handPose.localPosition = Vector3.zero; gripSwing.localRotation = Quaternion.identity; bottle.localRotation = Quaternion.identity; }
+            else { handPose.localPosition = Vector3.zero; bottle.localRotation = Quaternion.identity; }
             UpdatePose();
         }
         public bool ThrowAt(Vector3 surfacePoint, bool isTarget)
@@ -52,18 +52,14 @@ namespace FlipStrike
             landingTarget = isTarget ? court.TargetBody : null;
             if (landingTarget) targetAnchor = landingTarget.InverseTransformPoint(surfacePoint);
             FlipCount = Vector3.Distance(HandPoint(wristRest), surfacePoint) > 1.5f ? 2 : 1;
-            Stage = ThrowStage.Windup; Play(scoopClip); return true;
+            UpdatePose();
+            release = bottleFlight.position; releaseRotation = bottleFlight.rotation;
+            Stage = ThrowStage.Flying; Play(FlightClip); return true;
         }
         void Update()
         {
             age += Time.deltaTime;
-            if (Stage == ThrowStage.Windup && age >= scoopClip.length)
-            {
-                SampleEnd(scoopClip); UpdatePose();
-                release = bottleFlight.position; releaseRotation = bottleFlight.rotation;
-                Stage = ThrowStage.Flying; Play(FlightClip);
-            }
-            else if (Stage == ThrowStage.Flying && age >= FlightClip.length)
+            if (Stage == ThrowStage.Flying && age >= FlightClip.length)
             {
                 SampleEnd(FlightClip); UpdatePose();
                 Stage = ThrowStage.Landed; Play(ContactClip);
@@ -86,10 +82,10 @@ namespace FlipStrike
         void SampleEnd(AnimationClip clip) { animator.Play(clip.name, 0, 1); animator.Update(0); }
         void UpdatePose()
         {
-            PoseArms(wristRest + handPose.localPosition, Stage == ThrowStage.Held || Stage == ThrowStage.Windup ? 0 : 1);
-            var heldRotation = Quaternion.Euler(0,court.View.transform.eulerAngles.y,0) * gripSwing.localRotation;
+            PoseArms(wristRest + handPose.localPosition, Stage == ThrowStage.Held ? 0 : 1);
+            var heldRotation = Quaternion.Euler(0,court.View.transform.eulerAngles.y,0);
             var heldCentre = rightArm.hand.TransformPoint(capGripInHand) - heldRotation * Vector3.up * CapHeight;
-            if (Stage == ThrowStage.Held || Stage == ThrowStage.Windup)
+            if (Stage == ThrowStage.Held)
                 bottleFlight.SetPositionAndRotation(heldCentre, heldRotation);
             else if (Stage == ThrowStage.Flying)
             {

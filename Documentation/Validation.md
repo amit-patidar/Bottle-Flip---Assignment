@@ -1,6 +1,12 @@
 # Implementation review
 
-## Cap grip and native animation revision
+## Direct flip cleanup — current Editor review
+
+Removed the scoop field, windup state, pre-flip delay and unused grip-swing runtime reference. Clicking captures the held bottle's release position and immediately plays the selected saved flip clip. Removed the old editor keyframe factories; the setup now only binds six existing assets. The deleted scoop asset is not recreated, and its Animator state was removed.
+
+SHA-256 checks before and after configuration confirmed that all six remaining `.anim` files were unchanged, including the user's reduced `ReverseFlipTwo` keys and simplified idle/retrieval keys. A live first throw entered `Flying` immediately, selected that edited clip, accumulated approximately −347° between sampled frames and produced one scoring impact. No additional procedural spin was applied. Repeat-click lock, upright contact, two-hit completion, water miss, timeout and replay passed. Actual frames advanced in the Editor. No build was created.
+
+## Previous cap grip and native animation revision (historical)
 
 The hand now holds the cap while the body hangs below it. `CapScoop` keys a downward dip followed by an upward swing. The flight clips key reverse Euler X rotations of −360° and −720°. Seven `.anim` assets and `CapGripAnimator.controller` drive the motion; runtime code fits their travel curve to the target. No DOTween or other package was installed. Existing user camera, player-root, bottle-material and alternate-scene edits were preserved.
 
