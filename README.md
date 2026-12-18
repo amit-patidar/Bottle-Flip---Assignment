@@ -29,20 +29,19 @@ The original `FlipStrike` Web template fits the desktop browser viewport at 16:9
 
 - `RoundState`: input-independent state, timer and scoring rules.
 - `BottleThrowPlayer`: Animator playback, cap attachment, camera-relative arm posing, dynamic landing position and throw state. Native clips own reverse rotation, flight curves, finger poses, contact and retrieval. Near and longer throws select their respective saved presets. Input is locked during the sequence.
-- `TabletopCourt`: animated 3D water mesh, floating buoy motion, perspective ray-to-surface click mapping and world-space splash feedback.
+- `TabletopCourt`: animated 3D water mesh, bounds-based buoy movement, perspective ray-to-surface click mapping and world-space splash feedback. The buoy picks random destinations inside the water mesh, with its outer rim size and an edge margin excluded. Speed, margin, resting height and bobbing are Inspector settings in water-local units.
 - `FlipStrikeController`: Input System polling, landing events, HUD presentation and result choreography.
-- `CourtGraphic`: original vector meshes for target, bottle, check and lock icons.
+- Standard uGUI `Image` components with imported Tabler sprites for the target pictogram, timer, progress slots, effects and completion icons.
 - `StrikeEffects`: pooled score/miss popups; the 3D court supplies splash particles and impact rings.
 - `TableWater`: procedural 3D water shading with animated highlights and target shadows; no video, GIF or pre-animated imports.
-- `FlipStrikeBuilder`, `TabletopSceneBuilder` and `BottlePlayerSceneBuilder`: editor-only scene authoring utilities. The saved scene is ready to play; these utilities are not needed by the player. The player utility updates the first-person rig and table framing in the existing scene.
 
-The HUD Canvas scales from 1920×1080 in screen space; the court is genuine world-space mesh geometry under a perspective camera. A raised table frame, a thick buoy, small wave displacement, specular highlights, realtime lighting and shadows establish depth. The HUD stays outside the landing region. The 3D target has a reusable prefab asset. No external runtime packages were added. The unused starter AI inference package was removed while resolving WebGL build compatibility. The Web settings explicitly link Emscripten's binding library (`-lembind`) for Unity 6.7's generated native bindings.
+The HUD Canvas scales from 1920×1080 in screen space; the court is genuine world-space mesh geometry under a perspective camera. A raised table frame, a thick buoy, small wave displacement, specular highlights, realtime lighting and shadows establish depth. The HUD stays outside the landing region. The saved scene contains the complete rig and target. Obsolete scene-generation scripts, unreferenced prefabs, flat-court assets and disabled 2D splash objects have been removed. No external runtime packages were added. The unused starter AI inference package was removed while resolving WebGL build compatibility. The Web settings explicitly link Emscripten's binding library (`-lembind`) for Unity 6.7's generated native bindings.
 
 ## Design notes and disclosure
 
 Flip Strike uses the visual language of a televised water sport: deep aquatic blues, crisp white typography, fluorescent lime scoring accents and coral urgency. The bullseye combines a dark rim, bright landing surface and bottle silhouette so the landing point reads immediately. Two oversized bottle slots show the goal with shape and colour. Dark edging and quiet court markings keep attention on the target. Slow layered drift, soft water highlights, expanding impact rings, an elastic target response and rising score feedback provide motion without covering the play area. The same result layout celebrates either ending while accurately reporting achieved flips and bonus.
 
-All art is original procedural/vector geometry and shader work. All animation is generated inside Unity using C# and shader time. Font: **Liberation Sans**, distributed with TextMesh Pro, SIL Open Font License (license included in TMP resources). AI assistance: OpenAI Codex was used to interpret the brief and assist with C#, shader, scene construction, documentation and validation. This assistance should be disclosed in the submitted notes.
+3D geometry and shader work are authored in the project. UI sprites are MIT-licensed Tabler icons; see [credits and license](Documentation/ThirdParty/Tabler/README.md). Bottle motion uses native Unity animation clips, including the user's edited keys. Environment and feedback motion also use C# and shader time. Font: **Liberation Sans**, distributed with TextMesh Pro, SIL Open Font License (license included in TMP resources). AI assistance: OpenAI Codex was used to interpret the brief and assist with C#, shader, scene construction, documentation and validation. This assistance should be disclosed in the submitted notes.
 
 ## Submission checklist
 

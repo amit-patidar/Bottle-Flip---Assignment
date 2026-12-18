@@ -1,0 +1,9 @@
+{
+  "bones": 43,
+  "triangles": 31872,
+  "mesh_parts": 82,
+  "height_m": 1.812,
+  "attachment_bone": "hand.R",
+  "weighting": "Rigid segment weights",
+  "animations": 0
+}

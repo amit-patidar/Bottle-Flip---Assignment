@@ -1,5 +1,21 @@
 # Implementation review
 
+## Bounds-based target movement — 2026-12-17
+
+Replaced the fixed sine/cosine XZ route with random destinations inside the water mesh bounds and Vector2.MoveTowards at moveSpeed × deltaTime. The movement area excludes the outer rim's transformed bounds plus edgeMargin. Bounds are evaluated in water space so target scaling, water scaling and table rotation are accounted for. The existing visual tilt, hit bounce and water effects remain. Inspector settings: Move Speed (0.85 water-local units/second), Edge Margin (0.35), Surface Height (0.17), Bob Height (0.035) and Bob Speed (1.8 radians/second). Distances scale with the water transform. Reset starts at the water bounds centre and selects a fresh destination. Click rejection uses the same water bounds rather than fixed width/depth constants.
+
+A temporary Play Mode check simulated 12,000 steps across the original layout, resized water, rotated table and enlarged target. All rim corners remained within the requested edge clearance, speed stayed within the configured step, and 49 destination changes occurred. Zero speed stayed still; an oversized margin collapsed the available movement axes to the centre without invalid ranges. A target physically larger than the water cannot fit; the code centres it on that axis rather than producing inverted limits. No test code is included under Assets.
+
+The advancing-frame gameplay regression also passed mouse miss, delayed impact scoring, both flip presets, retrieval, two-hit completion, replay and timeout. Current Console reports zero errors/warnings. Native animation assets were not edited. API references consulted: Unity 6000.7 Vector2.MoveTowards and Renderer bounds. No new package or player build.
+
+## Reference cleanup — 2026-12-17
+
+Audited all six gameplay scripts, saved gameplay scenes, serialized fields, native animation bindings and asset dependencies. Removed four one-time scene/animation setup scripts; three prefabs with no remaining asset references; the unused flat CourtWater material/shader; 21 disabled 2D splash objects and their fields/methods; unused target/total-score accessors and palette helpers. Internal throw stage and clip selection are private, and ThrowAt no longer returns an unused result. Removed the obsolete Edit Mode reset branch after deleting its only authoring callers. Active travel, target alignment, retrieval and arm posing remain required.
+
+All six animation clips and the Animator controller are byte-for-byte unchanged from the pre-cleanup restore copy. Both gameplay scenes have zero missing scripts, unassigned gameplay object fields or unresolved animation paths. Play Mode verification passed actual advancing frames, mouse miss, scoring only at animated impact, retrieval, both clip presets, two-hit completion, replay and timeout with zero bonus. No new Console errors or warnings. No player build was created. Temporary checks remain outside Assets; the Editor is stopped on the saved scene. Restore copies are in Temp/restore/CodeCleanup (temporary, removed by Unity on restart).
+
+CLI references consulted: common-workflows.md, playmode-verification-loop.md and the installed Pipeline commands/scripts.md.
+
 ## Runtime variable and helper cleanup
 
 Audited the former animation code and all production references. Procedural spin axis/angle, duration, arc fields and trigonometric bottle rotation were already removed. Removed the remaining unused court-local click adapter, target projection accessor, bottle/progress accessors, cached landing coordinates/flag, old round landing event and instant-scoring fallback. Impact now directly updates scoring and feedback. Active parent rotation interpolation is retained for surface alignment and re-gripping, along with camera-relative arm alignment. Native clip keys were not changed. No build was created.

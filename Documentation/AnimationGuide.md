@@ -17,7 +17,7 @@ The `Travel` X curve is normalized progress from release to impact; Y is the hei
 
 Keep flight rotation keys in Euler mode and preview the full curve after editing it. Intermediate keys determine the direction and number of rotations. Keep the trajectory under the HUD. Test both a target hit and a water miss after editing.
 
-The **Configure Bottle Animations** menu only wires the saved assets and removes the retired scoop state. Keyframe-generation code has been removed, so it cannot recreate deleted clips or overwrite edited keys. Scoring still happens at impact, and another click is ignored until the bottle has returned.
+The saved scene already wires the Animator and clips. The one-time authoring and configuration scripts have been removed. Edit the saved clips directly in the Animation window. Scoring happens at impact, and another click is ignored until the bottle has returned.
 
 Suggested accurate submission wording: “Original Unity keyframe animations and Animator playback, created with AI assistance; gameplay code adapts each throw to the selected landing point.” Update that disclosure to match any further work you perform yourself.
 

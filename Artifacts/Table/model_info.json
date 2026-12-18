@@ -1,0 +1,11 @@
+{
+  "dimensions_m": [
+    1.8,
+    0.9,
+    0.76
+  ],
+  "mesh_objects": 9,
+  "triangles": 1692,
+  "pivot": "floor center",
+  "texture": "512 x 512 base color"
+}
